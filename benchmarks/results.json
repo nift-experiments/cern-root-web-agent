@@ -1,13 +1,15 @@
 {
  "repo": "cern-root-web-agent",
  "mode": "agent",
- "host": "local workstation (not Linode-certified)",
+ "host": "Linode g6-dedicated-4 Round 2 raw samples (no 95% CI); Round 1 local measurements in campaign archive",
  "summary": {
-  "cold": 3.314,
-  "noop": 0.45,
-  "edit": 0.373,
-  "template": 0.518
+  "linode_cold": 6.667,
+  "linode_noop": 0.804,
+  "linode_edit": 0.91,
+  "linode_template": 0.962,
+  "linode_jekyll_wall": 10.67,
+  "local_cold_round1": 3.314
  },
- "details": "Local workstation medians: cold full 3.314 s, settled no-change 0.450 s (0 pages on settled runs), single doc edit 0.373 s (1 page), template edit 0.518 s; public payload 26.93 MB vs faithful 27.18 MB.",
+ "details": "Round 2 Linode (raw samples, no 95% CI): cold 6.67 s vs Jekyll 10.67-12.59 s wall; settled no-change 0.804 s with 0 rebuilt; doc edit 0.910 s; template edit 0.962 s (530 pages). Public 119.08 MB; generated 7.04 MB; search 1.67 MB.",
  "source": "cern-campaign/evidence"
 }

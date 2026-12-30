@@ -4,8 +4,8 @@
 
 - Pinned upstream: https://github.com/root-project/web @ `9483c2b9478aa9c6a9c1cadc8398cfe54d3dab5f`.
 - Nift: certified v4.24.0, binary SHA-256 `43f8c7767b05923360f1ea9abf7c6754eb75179188ad608fa379af79aa637b92`, no core modifications.
-- Verification: 0 issues on 528 compared pages, 557 code checks, exact sitemap parity, 12/12 negative controls detected.
-- Performance (local host, NOT Linode-certified): Local workstation medians: cold full 3.314 s, settled no-change 0.450 s (0 pages on settled runs), single doc edit 0.373 s (1 page), template edit 0.518 s; public payload 26.93 MB vs faithful 27.18 MB.
+- Verification: Round 2: source-derived verifier 0 issues on both variants; negative controls 12/12; route parity 530/530 exact; Jekyll baseline title 512/530, heading sequence 433/530, 10 code mismatches documented.
+- Performance (Linode Round 2 raw samples; no 95% CI): Round 2 Linode (raw samples, no 95% CI): cold 6.67 s vs Jekyll 10.67-12.59 s wall; settled no-change 0.804 s with 0 rebuilt; doc edit 0.910 s; template edit 0.962 s (530 pages). Public 119.08 MB; generated 7.04 MB; search 1.67 MB.
 - Evidence files: `verification/` (committed reports) and campaign `evidence/provenance.json`, `evidence/benchmarks_*.json`, `evidence/incremental_tests.json`.
 
 ## Entry points
@@ -16,7 +16,7 @@
 
 ## Current limitations / handover notes
 
-- All published timings in this campaign are local exploratory measurements. No Linode instance was provisioned; estimated Linode expenditure for this campaign is US$0.00. A future round should repeat the benchmark matrix on a Linode per campaign protocol.
+- Round 2 timings are raw samples on one temporary Linode g6-dedicated-4 (no 95% confidence certification); Round 1 local measurements are retained in campaign evidence. The Linode was deleted and cleanup verified; see campaign PROGRESS/HANDOVER for exact cost. A future round can add ABBA repetitions and confidence intervals.
 - Generated output and upstream source can be recreated from the pinned revision; large outputs are gitignored.
 - See `investigation/KNOWN-DIVERGENCES.md` for explicit scope boundaries and divergences.
 - Do not modify Nift core; report any core issue with a minimal reproduction separately.

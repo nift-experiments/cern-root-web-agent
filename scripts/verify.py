@@ -138,7 +138,7 @@ def verify(site: Path, source: Path, sitemap_snapshot: Path | None = None):
                 if re.escape(title) not in re.escape(htmltext):
                     issues.append({'type': 'missing_publication_title', 'route': u})
         if p['kind'] == 'release':
-            ver = str(fm.get('version', ''))
+            ver = str(fm.get('version') or '')
             if ver and ver not in htmltext:
                 issues.append({'type': 'missing_release_version', 'route': u, 'version': ver})
         # source code blocks present in output for ordinary markdown pages/posts

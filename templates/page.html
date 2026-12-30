@@ -4,7 +4,7 @@ $[mp := "generated/routes/" + page.name + ".json"]$[d := inject(mp)]
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>$[html_escape(d.title)] — ROOT</title>
+<title>$[html_escape(d.document_title)]</title>
 <meta name="description" content="$[attr_escape(d.description)]">
 <meta name="generator" content="Nift">
 <link rel="canonical" href="$[attr_escape(d.canonical)]">

@@ -14,8 +14,8 @@ Generation/verification commands are listed in the repository README. Upstream s
 
 ## Verification evidence
 
-0 issues on 528 compared pages, 557 code checks, exact sitemap parity, 12/12 negative controls detected.
+Round 2: source-derived verifier 0 issues on both variants; negative controls 12/12; route parity 530/530 exact; Jekyll baseline title 512/530, heading sequence 433/530, 10 code mismatches documented.
 
-## Benchmark evidence (local workstation; not Linode-certified)
+## Benchmark evidence (temporary Linode Round 2 raw samples; R1 local in archive)
 
-Local workstation medians: cold full 3.314 s, settled no-change 0.450 s (0 pages on settled runs), single doc edit 0.373 s (1 page), template edit 0.518 s; public payload 26.93 MB vs faithful 27.18 MB.
+Round 2 Linode (raw samples, no 95% CI): cold 6.67 s vs Jekyll 10.67-12.59 s wall; settled no-change 0.804 s with 0 rebuilt; doc edit 0.910 s; template edit 0.962 s (530 pages). Public 119.08 MB; generated 7.04 MB; search 1.67 MB.

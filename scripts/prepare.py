@@ -648,6 +648,8 @@ def prepare(source_dir: Path, stage='all', force=False):
             else:
                 raw = (source / p['src']).read_text(encoding='utf-8', errors='replace')
                 fm, text = parse_front_matter(raw)
+                if p['kind'] == 'release' and not fm.get('title'):
+                    fm['title'] = f'Release {fm.get("version", p["slug"])} - {fm.get("release_date", "")}'.strip()
                 p['fm'] = fm
                 if p['kind'] in ('post', 'publication'):
                     # publications layout default has no body normally; body minimal metadata display
@@ -678,6 +680,12 @@ def prepare(source_dir: Path, stage='all', force=False):
                 if p['kind'] == 'release' and not fm.get('title'):
                     title = f'Release {fm.get("version", p["slug"])} - {fm.get("release_date", "")}'.strip()
                 desc = strip_tags(html_body)[:240]
+            if p['kind'] == 'post' and '<h1' not in html_body:
+                disp = re.sub(r'<[^>]+>', '', str(title))
+                html_body = f'<h1>{esc(disp)}</h1>\n' + html_body
+            if p['kind'] == 'release' and '<h1' not in html_body:
+                rel_title = f'Release {p["fm"].get("version") or ""} - {p["fm"].get("release_date") or ""}'.strip()
+                html_body = f'<h1>{esc(rel_title)}</h1>\n' + html_body
             # fix images/links
             html_body = rewrite_html_links(html_body, p, all_routes)
             if p['src'] == 'getroot/build_from_source.md':
@@ -708,7 +716,7 @@ def prepare(source_dir: Path, stage='all', force=False):
             pager = ''
             rec = {
                 'name': route, 'url': p['url'], 'title': title, 'kind': p['kind'],
-                'document_title': title + ' — ROOT',
+                'document_title': (f"Release {p.get('slug','').replace('release-','')} - ROOT" if p['kind'] == 'release' else re.sub(r'<[^>]+>', '', str(title)) + ' - ROOT'),
                 'description': desc, 'canonical': 'https://root.cern' + p['url'],
                 'body': html_body, 'fm': p['fm'], 'src_path': p['src'],
                 'sidebar_html': sidebar_html, 'nav_key': nav_key,
@@ -780,7 +788,10 @@ def prepare(source_dir: Path, stage='all', force=False):
         cache_path = GEN / 'search-cache.json'
         cache = read_json(cache_path, {}) or {'entries': {}}
         entries = dict(cache.get('entries', {}))
-        if (not force) and changed_routes and (PUBLIC / 'search-index.json').exists():
+        docs = None
+        if (not force) and (PUBLIC / 'search-index.json').exists() and cache_path.exists() and not changed_routes:
+            result_search = {'docs': len(entries), 'parsed': 0, 'skipped': True, 'seconds': round(time.perf_counter() - t0, 4)}
+        elif (not force) and changed_routes and (PUBLIC / 'search-index.json').exists():
             for route in deleted_routes:
                 entries.pop(route, None)
             for route in changed_routes:
@@ -792,6 +803,7 @@ def prepare(source_dir: Path, stage='all', force=False):
                 entries[route] = {'u': rec.get('url', route_url(route)), 'r': route, 't': rec.get('title', route),
                                   'h': heads[:50], 'x': (strip_tags(body) or rec.get('title', route))[:12000]}
             parsed = len(changed_routes)
+            docs = sorted(entries.values(), key=lambda e: e['u'])
         else:
             entries = {}; parsed = 0
             for rf in sorted((GEN / 'routes').rglob('*.json')):
@@ -801,10 +813,11 @@ def prepare(source_dir: Path, stage='all', force=False):
                 entries[route] = {'u': rec.get('url', route_url(route)), 'r': route, 't': rec.get('title', route),
                                   'h': heads[:50], 'x': (strip_tags(body) or rec.get('title', route))[:12000]}
                 parsed += 1
-        docs = sorted(entries.values(), key=lambda e: e['u'])
-        write_json_if_changed(cache_path, {'entries': entries}, compact=True)
-        write_text_if_changed(PUBLIC / 'search-index.json', json.dumps({'version': 1, 'docs': docs}, ensure_ascii=False, separators=(',', ':')))
-        result_search = {'docs': len(docs), 'parsed': parsed, 'seconds': round(time.perf_counter() - t0, 3)}
+            docs = sorted(entries.values(), key=lambda e: e['u'])
+        if docs is not None:
+            write_json_if_changed(cache_path, {'entries': entries}, compact=True)
+            write_text_if_changed(PUBLIC / 'search-index.json', json.dumps({'version': 1, 'docs': docs}, ensure_ascii=False, separators=(',', ':')))
+            result_search = {'docs': len(docs), 'parsed': parsed, 'seconds': round(time.perf_counter() - t0, 3)}
 
     if 'track' in steps:
         t0 = time.perf_counter()
