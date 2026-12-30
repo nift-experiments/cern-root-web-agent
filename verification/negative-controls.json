@@ -1,0 +1,107 @@
+{
+ "cases": [
+  {
+   "name": "missing_page",
+   "detected": true,
+   "issue_count": 44,
+   "issue_types": [
+    "broken_internal_link",
+    "missing_routes",
+    "search_membership",
+    "sitemap_coverage",
+    "sitemap_missing_routes"
+   ]
+  },
+  {
+   "name": "alter_heading",
+   "detected": true,
+   "issue_count": 1,
+   "issue_types": [
+    "missing_heading"
+   ]
+  },
+  {
+   "name": "alter_code",
+   "detected": true,
+   "issue_count": 1,
+   "issue_types": [
+    "missing_code_block"
+   ]
+  },
+  {
+   "name": "break_link",
+   "detected": true,
+   "issue_count": 1,
+   "issue_types": [
+    "broken_internal_link"
+   ]
+  },
+  {
+   "name": "break_anchor",
+   "detected": true,
+   "issue_count": 1,
+   "issue_types": [
+    "broken_anchor"
+   ]
+  },
+  {
+   "name": "alter_doi",
+   "detected": true,
+   "issue_count": 1,
+   "issue_types": [
+    "missing_doi"
+   ]
+  },
+  {
+   "name": "alter_release_version",
+   "detected": true,
+   "issue_count": 1,
+   "issue_types": [
+    "missing_release_version"
+   ]
+  },
+  {
+   "name": "remove_search_record",
+   "detected": true,
+   "issue_count": 1,
+   "issue_types": [
+    "search_membership"
+   ]
+  },
+  {
+   "name": "invalid_search_record",
+   "detected": true,
+   "issue_count": 1,
+   "issue_types": [
+    "invalid_search_record"
+   ]
+  },
+  {
+   "name": "missing_image",
+   "detected": true,
+   "issue_count": 1,
+   "issue_types": [
+    "missing_image"
+   ]
+  },
+  {
+   "name": "remove_sitemap",
+   "detected": true,
+   "issue_count": 1,
+   "issue_types": [
+    "missing_sitemap"
+   ]
+  },
+  {
+   "name": "missing_title",
+   "detected": true,
+   "issue_count": 1,
+   "issue_types": [
+    "missing_title"
+   ]
+  }
+ ],
+ "total": 12,
+ "detected": 12,
+ "all_detected": true
+}

@@ -1,0 +1,44 @@
+$[mp := "generated/routes/" + page.name + ".json"]$[d := inject(mp)]
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$[html_escape(d.title)] — ROOT</title>
+<meta name="description" content="$[attr_escape(d.description)]">
+<meta name="generator" content="Nift">
+<link rel="canonical" href="$[attr_escape(d.canonical)]">
+<link rel="stylesheet" href="/assets/site.css">
+<script>(function(){try{var t=localStorage.getItem('root-theme')||'light';document.documentElement.dataset.theme=t;document.documentElement.dataset.themeMode=t}catch(e){}})()</script>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body class="kind-$[attr_escape(d.kind)]">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="/index.html"><span class="brand-mark" aria-hidden="true">R</span><strong>ROOT</strong><span class="brand-sub">Data Analysis Framework</span></a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="/about/">About</a><a href="/install/all_releases/">Releases</a><a href="/manual/">Manual</a><a href="/contribute/">Contribute</a><a href="/for_developers/">For Developers</a><a href="https://github.com/root-project/root" rel="noreferrer">Source ↗</a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-btn search-open" type="button" aria-haspopup="dialog" aria-controls="search-dialog">Search</button>
+      <button class="icon-btn theme-toggle" type="button" aria-label="Toggle colour theme">◐</button>
+      <button class="icon-btn nav-toggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Toggle section navigation">☰</button>
+    </div>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="Section navigation"><div class="sidebar-inner">$[d.sidebar_html]</div></aside>
+  <main id="main" class="main">
+    <article class="prose">
+$[d.body]
+    </article>
+    <footer class="doc-footer"><p>ROOT · <a href="https://root.cern">root.cern</a> · <a href="https://root.cern/about/license/">Licence</a> · experimental Nift migration; not an official CERN publication.</p></footer>
+  </main>
+</div>
+<dialog id="search-dialog" class="search-dialog" aria-labelledby="search-title"><div class="search-panel"><div class="search-head"><h2 id="search-title">Search ROOT</h2><button class="icon-btn search-close" type="button" aria-label="Close search">×</button></div><input id="search-input" class="search-input" type="search" aria-label="Search ROOT website"><div id="search-results" class="search-results" role="listbox"></div><p id="search-status" class="search-status" aria-live="polite"></p></div></dialog>
+<script src="/assets/site.js" defer></script>
+<div hidden aria-hidden="true">@content</div>
+</body>
+</html>

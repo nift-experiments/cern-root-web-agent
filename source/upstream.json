@@ -1,0 +1,7 @@
+{
+ "upstream": "root-project/web",
+ "url": "https://github.com/root-project/web",
+ "commit": "9483c2b9478aa9c6a9c1cadc8398cfe54d3dab5f",
+ "site": "https://root.cern",
+ "license": "ROOT website content and code: see https://root.cern/about/license/ (LGPL-2.1+ for ROOT software; third-party content retains its own terms)"
+}

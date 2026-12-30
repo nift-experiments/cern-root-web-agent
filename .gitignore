@@ -1,0 +1,8 @@
+generated/
+public/
+content/
+source/root-web/
+__pycache__/
+*.pyc
+.nift/.lock
+state/

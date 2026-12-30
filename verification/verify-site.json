@@ -1,0 +1,10 @@
+{
+ "checked_routes": 528,
+ "expected_routes": 530,
+ "output_routes": 530,
+ "sitemap_snapshot_routes": 530,
+ "code_checks": 557,
+ "issues": [],
+ "issue_count": 0,
+ "passed": true
+}
