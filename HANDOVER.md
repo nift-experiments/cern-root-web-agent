@@ -20,3 +20,6 @@
 - Generated output and upstream source can be recreated from the pinned revision; large outputs are gitignored.
 - See `investigation/KNOWN-DIVERGENCES.md` for explicit scope boundaries and divergences.
 - Do not modify Nift core; report any core issue with a minimal reproduction separately.
+
+## Round 3
+See `ROUND3.md` and `verification/` for Round 3 exact-reconciliation, zero-defect verification and Linode raw-sample results. Live report: https://lab.nift.dev/sites/cern/.

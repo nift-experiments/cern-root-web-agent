@@ -1,0 +1,621 @@
+{
+ "jekyll_routes": 530,
+ "nift_routes": 530,
+ "missing_from_nift": [],
+ "extra_in_nift": [],
+ "titles": {
+  "match": 528,
+  "smart_only": [],
+  "other": [
+   {
+    "route": "/404.html",
+    "jekyll": "",
+    "nift": "404"
+   },
+   {
+    "route": "/install/build_from_source/",
+    "jekyll": "ROOT Data Analysis Framework",
+    "nift": "Build From Source"
+   }
+  ]
+ },
+ "headings": {
+  "match": 430,
+  "smart_only": [
+   {
+    "route": "/blog/cern-summer-students-course/",
+    "jekyll": [
+     "CERN Summer Students' Course"
+    ],
+    "nift": [
+     "CERN Summer Students\u2019 Course"
+    ]
+   },
+   {
+    "route": "/blog/cling-declshadow/",
+    "jekyll": [
+     "Support for redefinitions in Cling, ROOT's C++ interpreter",
+     "Do I have to do anything to enable this?",
+     "The gritty details",
+     "Summary"
+    ],
+    "nift": [
+     "Support for redefinitions in Cling, ROOT\u2019s C++ interpreter",
+     "Do I have to do anything to enable this?",
+     "The gritty details",
+     "Summary"
+    ]
+   },
+   {
+    "route": "/blog/cling-in-llvm/",
+    "jekyll": [
+     "Cling Transitions to LLVM's Clang-Repl",
+     "Goals",
+     "Where Are We Now",
+     "Next Challenges",
+     "Conclusion",
+     "Acknowledgement"
+    ],
+    "nift": [
+     "Cling Transitions to LLVM\u2019s Clang-Repl",
+     "Goals",
+     "Where Are We Now",
+     "Next Challenges",
+     "Conclusion",
+     "Acknowledgement"
+    ]
+   },
+   {
+    "route": "/blog/conda-nightlies/",
+    "jekyll": [
+     "Living at ROOT's bleeding edge, with Conda"
+    ],
+    "nift": [
+     "Living at ROOT\u2019s bleeding edge, with Conda"
+    ]
+   },
+   {
+    "route": "/blog/latest-stable/",
+    "jekyll": [
+     "New 'latest-stable' branch in git repository",
+     "Great! How do I use it?",
+     "Summary"
+    ],
+    "nift": [
+     "New \u2018latest-stable\u2019 branch in git repository",
+     "Great! How do I use it?",
+     "Summary"
+    ]
+   },
+   {
+    "route": "/blog/manual-week/",
+    "jekyll": [
+     "ROOT Manual's week"
+    ],
+    "nift": [
+     "ROOT Manual\u2019s week"
+    ]
+   },
+   {
+    "route": "/blog/rntuple-update/",
+    "jekyll": [
+     "RNTuple: Where are we now and what's next?",
+     "Why do we need RNTuple?",
+     "Where we are now?",
+     "Can I try it out?",
+     "Next steps for RNTuple",
+     "References"
+    ],
+    "nift": [
+     "RNTuple: Where are we now and what\u2019s next?",
+     "Why do we need RNTuple?",
+     "Where we are now?",
+     "Can I try it out?",
+     "Next steps for RNTuple",
+     "References"
+    ]
+   },
+   {
+    "route": "/blog/root-users-workshop-2015/",
+    "jekyll": [
+     "ROOT Users' Workshop 2015",
+     "ROOT Anniversary Workshop",
+     "Schedule",
+     "Topics",
+     "Important dates",
+     "Venue, Accommodation",
+     "Organizing Committee"
+    ],
+    "nift": [
+     "ROOT Users\u2019 Workshop 2015",
+     "ROOT Anniversary Workshop",
+     "Schedule",
+     "Topics",
+     "Important dates",
+     "Venue, Accommodation",
+     "Organizing Committee"
+    ]
+   },
+   {
+    "route": "/blog/root-users-workshop-2018/",
+    "jekyll": [
+     "ROOT Users' Workshop 2018",
+     "Registration, Timetable and Event Info"
+    ],
+    "nift": [
+     "ROOT Users\u2019 Workshop 2018",
+     "Registration, Timetable and Event Info"
+    ]
+   },
+   {
+    "route": "/blog/wanted-tool-warn-user-inefficient-io-construct-data-model/",
+    "jekyll": [
+     "Wanted: A tool to 'warn' user of inefficient (for I/O) construct in data model",
+     "Expected Results",
+     "Requirements"
+    ],
+    "nift": [
+     "Wanted: A tool to \u2018warn\u2019 user of inefficient (for I/O) construct in data model",
+     "Expected Results",
+     "Requirements"
+    ]
+   }
+  ],
+  "kbd_or_format": [
+   {
+    "route": "/blog/",
+    "jekyll": [
+     "2026",
+     "A successful ROOT advanced training in Bologna",
+     "Invitation: C++ Documentary YouTube Release \ud83c\udf7f",
+     "ROOT and the C++ Documentary: the trailer!",
+     "ROOT Advanced Course 2026",
+     "\ud83d\ude80 3rd ROOT Hackathon: The Fixathon 2.0",
+     "Recent Common Vulnerabilities: does ROOT need to be updated?",
+     "2025"
+    ],
+    "nift": [
+     "Blog Posts",
+     "A successful ROOT advanced training in Bologna",
+     "Invitation: C++ Documentary YouTube Release \ud83c\udf7f",
+     "ROOT and the C++ Documentary: the trailer!",
+     "ROOT Advanced Course 2026",
+     "\ud83d\ude80 3rd ROOT Hackathon: The Fixathon 2.0",
+     "Recent Common Vulnerabilities: does ROOT need to be updated?",
+     "ROOT Users Workshop 2025: a Success \ud83d\ude80!"
+    ]
+   }
+  ],
+  "year_archive": [],
+  "publication_empty_jekyll": [
+   {
+    "route": "/publications/1992-01-29-MvM-NotROOT/"
+   },
+   {
+    "route": "/publications/1996-08-01-CQP-CINT/"
+   },
+   {
+    "route": "/publications/1997-01-01-IM-NoROOT/"
+   },
+   {
+    "route": "/publications/1997-02-01-CQP-CINT/"
+   },
+   {
+    "route": "/publications/1997-04-07-CHEP97-ROOT/"
+   },
+   {
+    "route": "/publications/1997-04-11-AIHENP96-ROOT/"
+   },
+   {
+    "route": "/publications/1997-09-01-CQP-CINT/"
+   },
+   {
+    "route": "/publications/1998-04-01-CQP-CINT/"
+   },
+   {
+    "route": "/publications/1999-01-01-CatB-NotROOT/"
+   },
+   {
+    "route": "/publications/2002-06-22-ACAT02-VIS/"
+   },
+   {
+    "route": "/publications/2002-10-14-CQP-CINT/"
+   },
+   {
+    "route": "/publications/2003-06-13-CHEP03-PARA/"
+   },
+   {
+    "route": "/publications/2005-05-22-ACAT05-VIS/"
+   },
+   {
+    "route": "/publications/2008-07-31-CHEP07-1-VIS/"
+   },
+   {
+    "route": "/publications/2008-07-31-CHEP07-2-VIS/"
+   },
+   {
+    "route": "/publications/2008-07-31-CHEP07-IO/"
+   },
+   {
+    "route": "/publications/2008-07-31-CHEP07-ROOFIT/"
+   },
+   {
+    "route": "/publications/2009-04-28-CPC-ROOT/"
+   },
+   {
+    "route": "/publications/2010-02-22-ACAT10-ROOT/"
+   },
+   {
+    "route": "/publications/2010-05-07-CHEP09-1-VIS/"
+   },
+   {
+    "route": "/publications/2010-05-07-CHEP09-2-VIS/"
+   },
+   {
+    "route": "/publications/2011-02-24-ACAT10-ROOFIT/"
+   },
+   {
+    "route": "/publications/2011-12-23-CHEP10-IO/"
+   },
+   {
+    "route": "/publications/2012-12-13-CHEP12-1-CLING/"
+   },
+   {
+    "route": "/publications/2012-12-13-CHEP12-1-IO/"
+   },
+   {
+    "route": "/publications/2012-12-13-CHEP12-1-ROOT/"
+   },
+   {
+    "route": "/publications/2012-12-13-CHEP12-2-CLING/"
+   },
+   {
+    "route": "/publications/2012-12-13-CHEP12-2-IO/"
+   },
+   {
+    "route": "/publications/2012-12-13-CHEP12-2-ROOT/"
+   },
+   {
+    "route": "/publications/2012-12-13-CHEP12-NotROOT/"
+   },
+   {
+    "route": "/publications/2012-12-13-CHEP12-PARA/"
+   },
+   {
+    "route": "/publications/2013-09-23-RG-VIS/"
+   },
+   {
+    "route": "/publications/2014-06-11-CHEP13-IO/"
+   },
+   {
+    "route": "/publications/2015-05-22-ACAT14-CLING/"
+   },
+   {
+    "route": "/publications/2015-12-23-CHEP17-ROOT/"
+   },
+   {
+    "route": "/publications/2016-11-21-ACAT16-TMVA/"
+   },
+   {
+    "route": "/publications/2017-08-21-ACAT17-DF/"
+   },
+   {
+    "route": "/publications/2017-11-23-CHEP16-CLING/"
+   },
+   {
+    "route": "/publications/2017-11-23-CHEP16-PARA/"
+   },
+   {
+    "route": "/publications/2017-11-23-CHEP16-TMVA/"
+   },
+   {
+    "route": "/publications/2019-03-11-ACAT19-VIS/"
+   },
+   {
+    "route": "/publications/2019-08-13-ECPP19-DF/"
+   },
+   {
+    "route": "/publications/2019-09-17-CHEP18-DF/"
+   },
+   {
+    "route": "/publications/2019-09-17-CHEP18-IO/"
+   },
+   {
+    "route": "/publications/2019-09-17-CHEP18-PARA/"
+   },
+   {
+    "route": "/publications/2019-12-16-CC20-CLING/"
+   },
+   {
+    "route": "/publications/2020-04-16-HL-LHC-arXiv/"
+   },
+   {
+    "route": "/publications/2020-07-07-ACAT20-CLING/"
+   },
+   {
+    "route": "/publications/2020-07-07-ACAT20-IO/"
+   },
+   {
+    "route": "/publications/2020-08-25-CHEP19-CLING/"
+   },
+   {
+    "route": "/publications/2020-11-16-CHEP19-1-IO/"
+   },
+   {
+    "route": "/publications/2020-11-16-CHEP19-1-ROOFIT/"
+   },
+   {
+    "route": "/publications/2020-11-16-CHEP19-2-IO/"
+   },
+   {
+    "route": "/publications/2020-11-16-CHEP19-2-ROOFIT/"
+   },
+   {
+    "route": "/publications/2020-11-16-CHEP19-DF/"
+   },
+   {
+    "route": "/publications/2020-11-16-CHEP19-TMVA/"
+   },
+   {
+    "route": "/publications/2020-11-16-CHEP19-VIS/"
+   },
+   {
+    "route": "/publications/2021-06-18-HIPS21-DF/"
+   },
+   {
+    "route": "/publications/2021-08-23-CHEP21-DF/"
+   },
+   {
+    "route": "/publications/2021-08-23-CHEP21-IO/"
+   },
+   {
+    "route": "/publications/2021-08-23-CHEP21-TMVA/"
+   },
+   {
+    "route": "/publications/2022-02-04-VLDB21-NotROOT/"
+   },
+   {
+    "route": "/publications/2022-04-07-ACAT21-IO/"
+   },
+   {
+    "route": "/publications/2022-04-09-HEPEX22-IO/"
+   },
+   {
+    "route": "/publications/2022-05-16-CCG22-DF/"
+   },
+   {
+    "route": "/publications/2022-10-14-CC22-DF/"
+   },
+   {
+    "route": "/publications/2023-01-02-JSC-DF/"
+   },
+   {
+    "route": "/publications/2023-02-10-JGC23-DF/"
+   },
+   {
+    "route": "/publications/2023-10-16-CPC-DF/"
+   },
+   {
+    "route": "/publications/2024-04-08-IWOCL24-PARA/"
+   },
+   {
+    "route": "/publications/2024-05-15-WLCG-HSF24-RNTuple/"
+   },
+   {
+    "route": "/publications/2024-05-15-WLCG-HSF24-ROOT/"
+   },
+   {
+    "route": "/publications/2024-08-29-EuroPar-RNTuple/"
+   },
+   {
+    "route": "/publications/2025-05-05-ICPE25-PARA/"
+   },
+   {
+    "route": "/publications/2025-10-07-CHEP24-CI/"
+   },
+   {
+    "route": "/publications/2025-10-07-CHEP24-DF/"
+   },
+   {
+    "route": "/publications/2025-10-07-CHEP24-IO-DirectIO/"
+   },
+   {
+    "route": "/publications/2025-10-07-CHEP24-IO-Plenary/"
+   },
+   {
+    "route": "/publications/2025-10-07-CHEP24-IO-RNTupleProcessor/"
+   },
+   {
+    "route": "/publications/2025-10-07-CHEP24-ML-SOFIE/"
+   },
+   {
+    "route": "/publications/2025-10-07-CHEP24-ML-training/"
+   },
+   {
+    "route": "/publications/2025-10-07-CHEP24-ROOT/"
+   },
+   {
+    "route": "/publications/2025-10-07-CHEP24-Roofit/"
+   },
+   {
+    "route": "/publications/2025-10-07-CHEP24-pipinstall/"
+   },
+   {
+    "route": "/publications/2025-10-07-eScience-EventSetProcessor/"
+   },
+   {
+    "route": "/publications/2026-06-30-ICCS-RNTuple/"
+   }
+  ],
+  "other": [
+   {
+    "route": "/",
+    "jekyll": [
+     "",
+     "",
+     "$ _",
+     "\ud83d\udcc5 11-12 May 2026 | \ud83d\udccd CERN, IdeaSquare",
+     "Latest Releases"
+    ],
+    "nift": [
+     "",
+     "",
+     "$ _",
+     "",
+     "",
+     "$ _",
+     "Latest Releases"
+    ]
+   },
+   {
+    "route": "/blog/root-hackathon-3/",
+    "jekyll": [
+     "\ud83d\ude80 3rd ROOT Hackathon: The Fixathon 2.0",
+     "\ud83d\udcc5 11-12 May 2026 | \ud83d\udccd CERN, IdeaSquare",
+     "\ud83d\udd27 What will we work on?",
+     "\ud83e\udd1d How to participate?",
+     "\ud83c\udf5d Logistics",
+     "Registration"
+    ],
+    "nift": [
+     "\ud83d\ude80 3rd ROOT Hackathon: The Fixathon 2.0",
+     "\ud83d\udcc5 11-12 May 2026 | \ud83d\udccd CERN, IdeaSquare",
+     "\ud83d\udd27 What will we work on?",
+     "\ud83e\udd1d How to participate?",
+     "\ud83c\udf5d Logistics",
+     "Registration",
+     "ROOT #CERN #Hackathon #OpenSource #HEP #SoftwareDevelopment #IdeaSquare"
+    ]
+   },
+   {
+    "route": "/manual/python/",
+    "jekyll": [
+     "Getting started",
+     "Interactive graphics",
+     "Graphics and scripts",
+     "User interface",
+     "Configuration options",
+     "Enabling batch mode",
+     "Low-level manipulation of objects",
+     "Creating C++ templated class instances"
+    ],
+    "nift": [
+     "Getting started",
+     "Interactive graphics",
+     "Graphics and scripts",
+     "User interface",
+     "Configuration options",
+     "Enabling batch mode",
+     "Low-level manipulation of objects",
+     "Creating C++ templated class instances"
+    ]
+   }
+  ]
+ },
+ "code": {
+  "match": 519,
+  "whitespace_only": [
+   {
+    "route": "/blog/code-horsepower-f1/",
+    "jekyll_n": 3,
+    "nift_n": 3
+   },
+   {
+    "route": "/blog/distributed-rdataframe/",
+    "jekyll_n": 2,
+    "nift_n": 2
+   },
+   {
+    "route": "/getroot/build_from_source/",
+    "jekyll_n": 9,
+    "nift_n": 9
+   },
+   {
+    "route": "/manual/cling/",
+    "jekyll_n": 39,
+    "nift_n": 39
+   },
+   {
+    "route": "/manual/python/",
+    "jekyll_n": 39,
+    "nift_n": 39
+   },
+   {
+    "route": "/manual/root_files/",
+    "jekyll_n": 23,
+    "nift_n": 23
+   },
+   {
+    "route": "/manual/root_macros_and_shared_libraries/",
+    "jekyll_n": 18,
+    "nift_n": 18
+   },
+   {
+    "route": "/manual/signal_slot/",
+    "jekyll_n": 10,
+    "nift_n": 10
+   }
+  ],
+  "fence_indent": [
+   {
+    "route": "/install/all_releases/root-version-v5-34-00-patch-release-notes/",
+    "jekyll_n": 1,
+    "nift_n": 3,
+    "jekyll_sample": [
+     "_TFileMerger::AddObjectNames(const char *names)_  This method can be called several times to add object names. Several names can be added with one call separated by single blancs (no blanc at the end). Directory names are accepted, applying the merging selection to all content. Two new options are being supported for partial merging:\n\n_TFileMerger::PartialMerge_**(flags | kOnlyListed)**  This will merge only the objects in the files having the names in the specified list. If a folder is specified, it whole content will be merged\n\n _TFileMerger::PartialMerge_**(flags | kSkipListed)**"
+    ],
+    "nift_sample": [
+     "_TFileMerger::AddObjectNames(const char *names)_",
+     "_TFileMerger::PartialMerge_**(flags | kOnlyListed)**"
+    ]
+   }
+  ],
+  "other": [
+   {
+    "route": "/install/",
+    "jekyll_n": 26,
+    "nift_n": 26,
+    "jekyll_sample": [
+     "$ wget https://root.cern/download/root_v6.40.06.Linux-almalinux9.9-x86_64-gcc11.5.tar.gz\n$ tar -xzvf root_v6.40.06.Linux-almalinux9.9-x86_64-gcc11.5.tar.gz\n$ source root/bin/thisroot.sh # also available: thisroot.{csh,fish,bat,ps1}",
+     "**********************************************************************\n** Visual Studio 2019 Developer Command Prompt v16.11.3\n** Copyright (c) 2021 Microsoft Corporation\n**********************************************************************\n[vcvarsall.bat] Environment initialized for: 'x86'\n\nC:\\Program Files (x86)\\Microsoft Visual Studio\\2019\\Community>cd %USERPROFILE%\n\nC:\\Users\\username>c:\\root\\bin\\thisroot.bat\n\nC:\\Users\\username>root\n   ------------------------------------------------------------------\n  | Welcome to ROOT 6.40.06                        https://root.cern |\n  | (c) 1995-2021, The ROOT Team; conception: R. Brun, F. Rademakers |\n  | Built for win32 on Dec 09 2026, 11:34:39                         |\n  | From tags/6-40-06@6-40-06                                        |\n  | With MSVC 19.29.30133.0                                          |\n  | Try '.help', '.demo', '.license', '.credits', '.quit'/'.q'       |\n   ------------------------------------------------------------------\n\nroot [0]",
+     "$ conda config --set channel_priority strict\n$ conda create -c conda-forge --name <my-environment> root\n$ conda activate <my-environment>"
+    ],
+    "nift_sample": [
+     "$ wget https://root.cern/download/root_v6.40.06.Linux-almalinux9.9-x86_64-gcc11.5.tar.gz\n$ tar -xzvf root_v6.40.06.Linux-almalinux9.9-x86_64-gcc11.5.tar.gz\n$ source root/bin/thisroot.sh # also available: thisroot.{csh,fish,bat,ps1}",
+     "**********************************************************************\n** Visual Studio 2019 Developer Command Prompt v16.11.3\n** Copyright (c) 2021 Microsoft Corporation\n**********************************************************************\n[vcvarsall.bat] Environment initialized for: 'x86'\n\nC:\\Program Files (x86)\\Microsoft Visual Studio\\2019\\Community>cd %USERPROFILE%\n\nC:\\Users\\username>c:\\root\\bin\\thisroot.bat\n\nC:\\Users\\username>root\n   ------------------------------------------------------------------\n  | Welcome to ROOT 6.40.06                        https://root.cern |\n  | (c) 1995-2021, The ROOT Team; conception: R. Brun, F. Rademakers |\n  | Built for win32 on Dec 09 2026, 11:34:39                         |\n  | From tags/6-40-06@6-40-06                                        |\n  | With MSVC 19.29.30133.0                                          |\n  | Try '.help', '.demo', '.license', '.credits', '.quit'/'.q'       |\n   ------------------------------------------------------------------\n\nroot [0]",
+     "$ conda config --set channel_priority strict\n$ conda create -c conda-forge --name <my-environment> root\n$ conda activate <my-environment>"
+    ]
+   },
+   {
+    "route": "/primer/",
+    "jekyll_n": 63,
+    "nift_n": 63,
+    "jekyll_sample": [
+     "> root",
+     "root [0]",
+     "root [0] 1+1\n(int) 2\nroot [1] 2*(4+2)/12.\n(double) 1.000000\nroot [2] sqrt(3.)\n(double) 1.732051\nroot [3] 1 > 2\n(bool) false\nroot [4] TMath::Pi()\n(double) 3.141593\nroot [5] TMath::Erf(.2)\n(double) 0.222703"
+    ],
+    "nift_sample": [
+     "> root",
+     "root [0]",
+     "root [0] 1+1\n(int) 2\nroot [1] 2*(4+2)/12.\n(double) 1.000000\nroot [2] sqrt(3.)\n(double) 1.732051\nroot [3] 1 > 2\n(bool) false\nroot [4] TMath::Pi()\n(double) 3.141593\nroot [5] TMath::Erf(.2)\n(double) 0.222703"
+    ]
+   }
+  ]
+ },
+ "summary": {
+  "titles_match": 528,
+  "titles_smart_only": 0,
+  "titles_other": 2,
+  "headings_match": 430,
+  "headings_smart_only": 10,
+  "headings_publication_empty_jekyll": 86,
+  "headings_kbd_or_format": 1,
+  "headings_year_archive": 0,
+  "headings_other": 3,
+  "code_match": 519,
+  "code_whitespace_only": 8,
+  "code_fence_indent": 1,
+  "code_other": 2
+ }
+}

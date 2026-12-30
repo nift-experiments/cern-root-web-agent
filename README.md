@@ -37,3 +37,6 @@ Generated contexts and output trees are gitignored. Upstream source is fetched a
 ## Licence
 
 Experiment tooling/templates Apache-2.0. Upstream content and scientific data remain under upstream terms/notices.
+
+## Round 3
+See `ROUND3.md` and `verification/` for Round 3 exact-reconciliation, zero-defect verification and Linode raw-sample results. Live report: https://lab.nift.dev/sites/cern/.

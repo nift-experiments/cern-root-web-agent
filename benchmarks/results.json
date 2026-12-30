@@ -11,5 +11,19 @@
   "local_cold_round1": 3.314
  },
  "details": "Round 2 Linode (raw samples, no 95% CI): cold 6.67 s vs Jekyll 10.67-12.59 s wall; settled no-change 0.804 s with 0 rebuilt; doc edit 0.910 s; template edit 0.962 s (530 pages). Public 119.08 MB; generated 7.04 MB; search 1.67 MB.",
- "source": "cern-campaign/evidence"
+ "source": "cern-campaign/evidence",
+ "round3": {
+  "host": "temporary Linode g6-dedicated-4 (deleted; raw samples, no CI)",
+  "nift": "4.24.0 primary; v4.25 task runner evaluated separately",
+  "results": {
+   "linode_cold": "4.47-4.58",
+   "linode_noop": "0.496-0.524",
+   "linode_edit": "0.635-0.675",
+   "linode_template": "0.701-0.717",
+   "jekyll_internal": "10.14-10.99",
+   "route_parity": "530/530",
+   "targets_missed": true
+  },
+  "evidence": "campaign evidence/round3/ and repository verification/"
+ }
 }

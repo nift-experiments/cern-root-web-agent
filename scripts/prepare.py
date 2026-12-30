@@ -7,7 +7,8 @@ Preserves routes, navigation, math/code, images, JSROOT figures, releases,
 publications, blog posts and authorship metadata.
 """
 from __future__ import annotations
-import argparse, base64, html as htmlmod, json, os, re, sys, time
+import argparse, base64, html as htmlmod, json, os, re, sys, time, multiprocessing
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -59,9 +60,54 @@ def parse_front_matter(text: str):
     return {}, text
 
 
+_MD_INSTANCE = None
+
+
 def markdown_convert(text: str):
-    md = markdown.Markdown(extensions=MD_EXTENSIONS, extension_configs=MD_CONFIG)
-    return md.convert(text)
+    global _MD_INSTANCE
+    if _MD_INSTANCE is None:
+        _MD_INSTANCE = markdown.Markdown(extensions=MD_EXTENSIONS, extension_configs=MD_CONFIG)
+    else:
+        _MD_INSTANCE.reset()
+    return _MD_INSTANCE.convert(normalize_indented_fences(text))
+
+
+def smartify_text(s: str) -> str:
+    s = str(s or '')
+    out = []
+    prev = ''
+    for ch in s:
+        if ch == "'":
+            if prev.isalnum(): out.append('\u2019')
+            else: out.append('\u2018' if (not prev or prev.isspace() or prev in '([{') else '\u2019')
+        elif ch == '"':
+            out.append('\u201c' if (not prev or prev.isspace() or prev in '([{') else '\u201d')
+        else:
+            out.append(ch)
+        prev = ch
+    return ''.join(out)
+
+
+def smartify_html(html: str) -> str:
+    skip_stack = []
+    out = []
+    for part in re.split(r'(<[^>]+>)', html or ''):
+        if part.startswith('<') and part.endswith('>'):
+            m = re.match(r'<\s*(/?)\s*([a-zA-Z0-9]+)', part)
+            name = m.group(2).lower() if m else ''
+            closing = bool(m and m.group(1))
+            if name in ('pre', 'code', 'script', 'style'):
+                if closing:
+                    if skip_stack and skip_stack[-1] == name: skip_stack.pop()
+                elif not part.rstrip().endswith('/>'): skip_stack.append(name)
+            out.append(part)
+        else:
+            out.append(part if skip_stack else smartify_text(part))
+    return ''.join(out)
+
+
+def normalize_indented_fences(text: str) -> str:
+    return re.sub(r'(?m)^ {1,3}(```)', r'\1', text)
 
 
 def slug_route(path_rel: str) -> str:
@@ -85,60 +131,76 @@ def route_url(route: str) -> str:
     return '/' + route + '/'
 
 
-def discover_pages(source: Path):
+def discover_pages(source: Path, cache=None):
     pages = []
-    # regular markdown pages
-    for p in sorted(source.rglob('*.md')):
+    cache = cache if cache is not None else {}
+    def cached_page(p, kind, rel, builder):
+        st = p.stat(); sig = [st.st_size, st.st_mtime_ns]
+        ent = cache.get(rel)
+        if ent and ent.get('sig') == sig:
+            return ent['page']
+        page = builder(p, rel)
+        cache[rel] = {'sig': sig, 'page': page}
+        return page
+    # regular markdown pages (prune VCS and non-content trees)
+    md_files = []
+    for root, dirs, files in os.walk(source):
+        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and not d.startswith('_') and not d.startswith('.'))
+        for fn in sorted(files):
+            if fn.endswith('.md'):
+                md_files.append(Path(root) / fn)
+    for p in sorted(md_files):
         rel = p.relative_to(source).as_posix()
-        parts = rel.split('/')
-        if any(part in SKIP_DIRS or part.startswith('_') for part in parts) or rel == 'README.md':
+        if rel == 'README.md':
             continue
-        text = p.read_text(encoding='utf-8', errors='replace')
-        fm, _body = parse_front_matter(text)
-        if 'permalink' in fm and fm['permalink']:
-            perm = str(fm['permalink']).strip()
-            if perm.endswith('.html'):
-                route = perm.strip('/')[:-5]
+        def build_page(fp, rel_):
+            text = fp.read_text(encoding='utf-8', errors='replace')
+            fm, _body = parse_front_matter(text)
+            if 'permalink' in fm and fm['permalink']:
+                perm = str(fm['permalink']).strip()
+                if perm.endswith('.html'):
+                    route = perm.strip('/')[:-5]
+                else:
+                    route = perm.strip('/').strip('/')
+                    route = route if route.endswith('/index') or route == 'index' else route + '/index'
             else:
-                route = perm.strip('/').strip('/')
-                route = route if route.endswith('/index') or route == 'index' else route + '/index'
-        else:
-            route = slug_route(rel)
-        pages.append({'kind': 'page', 'src': rel, 'route': route, 'url': route_url(route), 'fm': fm})
+                route = slug_route(rel_)
+            return {'kind': 'page', 'src': rel_, 'route': route, 'url': route_url(route), 'fm': fm}
+        pages.append(cached_page(p, 'page', rel, build_page))
     # blog posts
     for p in sorted((source / 'blog' / '_posts').glob('*.md')):
         rel = p.relative_to(source).as_posix()
-        name = p.stem
-        m = re.match(r'^(\d{4}-\d{2}-\d{2})-(.+)$', name)
-        date = m.group(1) if m else ''
-        slug = m.group(2) if m else name
-        text = p.read_text(encoding='utf-8', errors='replace')
-        fm, _ = parse_front_matter(text)
-        route = f'blog/{slug}/index'
-        pages.append({'kind': 'post', 'src': rel, 'route': route, 'url': route_url(route),
-                      'fm': fm, 'date': date, 'slug': slug})
+        def build_post(fp, rel_):
+            name = fp.stem
+            m = re.match(r'^(\d{4}-\d{2}-\d{2})-(.+)$', name)
+            date = m.group(1) if m else ''
+            slug = m.group(2) if m else name
+            fm, _ = parse_front_matter(fp.read_text(encoding='utf-8', errors='replace'))
+            route = f'blog/{slug}/index'
+            return {'kind': 'post', 'src': rel_, 'route': route, 'url': route_url(route),
+                    'fm': fm, 'date': date, 'slug': slug}
+        pages.append(cached_page(p, 'post', rel, build_post))
     # release collection
     for p in sorted((source / '_releases').glob('release-*.md')):
         rel = p.relative_to(source).as_posix()
-        text = p.read_text(encoding='utf-8', errors='replace')
-        fm, _ = parse_front_matter(text)
-        slug = p.stem
-        route = f'releases/{slug}/index'
-        if not fm.get('title'):
-            fm['title'] = f'Release {fm.get("version", slug)} - {fm.get("release_date", "")}'.strip()
-        pages.append({'kind': 'release', 'src': rel, 'route': route, 'url': route_url(route),
-                      'fm': fm, 'slug': slug})
+        def build_release(fp, rel_):
+            fm, _ = parse_front_matter(fp.read_text(encoding='utf-8', errors='replace'))
+            slug = fp.stem
+            route = f'releases/{slug}/index'
+            if not fm.get('title'):
+                fm['title'] = f'Release {fm.get("version", slug)} - {fm.get("release_date", "")}'.strip()
+            return {'kind': 'release', 'src': rel_, 'route': route, 'url': route_url(route), 'fm': fm, 'slug': slug}
+        pages.append(cached_page(p, 'release', rel, build_release))
     # publications collection
     for p in sorted((source / '_publications').glob('*.md')):
         rel = p.relative_to(source).as_posix()
-        text = p.read_text(encoding='utf-8', errors='replace')
-        fm, _ = parse_front_matter(text)
-        slug = p.stem
-        route = f'publications/{slug}/index'
-        pages.append({'kind': 'publication', 'src': rel, 'route': route, 'url': route_url(route),
-                      'fm': fm, 'slug': slug})
+        def build_pub(fp, rel_):
+            fm, _ = parse_front_matter(fp.read_text(encoding='utf-8', errors='replace'))
+            slug = fp.stem
+            route = f'publications/{slug}/index'
+            return {'kind': 'publication', 'src': rel_, 'route': route, 'url': route_url(route), 'fm': fm, 'slug': slug}
+        pages.append(cached_page(p, 'publication', rel, build_pub))
     return pages
-
 
 def load_navigation(source: Path):
     nav = yaml.safe_load((source / '_data' / 'navigation.yml').read_text(encoding='utf-8')) or {}
@@ -240,11 +302,20 @@ def render_include(name: str, raw_params: str, page, ctx):
     if name == 'root_stable_version_relative_url':
         return esc(ctx['latest'].get('url', '/install/all_releases/latest/'))
     if name in ('root_stable_dir', 'root_stable_os', 'root_stable_sample'):
-        if name == 'root_stable_dir':
-            return 'latest'
+        src_root = ctx.get('root')
+        sample = ''
+        if src_root:
+            for rp in sorted((Path(src_root) / '_releases').glob('*.md')):
+                txt = rp.read_text(encoding='utf-8', errors='replace')
+                if 'state: latest' in txt or 'state: "latest"' in txt:
+                    m = re.search(r'root_v[^)\]\s]+Linux-almalinux9[^)\]\s]+\.tar\.gz', txt)
+                    if m: sample = m.group(0)
+                    break
+        if name == 'root_stable_sample':
+            return esc(sample or 'latest')
         if name == 'root_stable_os':
-            return 'linuxx8664gcc'
-        return 'latest'
+            return 'Linux'
+        return 'x86_64-almalinux9.9'
     if name == 'download':
         n = params.get('name', '')
         return f'[{n}.tar.gz](https://root.cern/download/{n}.tar.gz) - [{n}.tar.xz](https://root.cern/download/{n}.tar.xz)'
@@ -548,13 +619,161 @@ def rewrite_html_links(body: str, page, all_routes: set):
     return re.sub(r'\b(src|href)=(["\'])([^"\']*)\2', fix, body)
 
 
+_RW_WORK = {}
+
+
+def _render_rootweb_page(p):
+    source = _RW_WORK['source']; ctx = _RW_WORK['ctx']
+    all_routes = _RW_WORK['all_routes']; home_posts = _RW_WORK['home_posts']
+    route = p['route']
+    rpath = GEN / 'routes' / (route + '.json')
+    if p['kind'] == 'home':
+        # Build splash page preserving front matter content, nav and latest posts/releases.
+        fm, _ = parse_front_matter((source / 'index.html').read_text(encoding='utf-8'))
+        # Render source index.html with liquid loops simplified and markdown feature excerpts
+        raw = (source / 'index.html').read_text(encoding='utf-8')
+        fm2, body = parse_front_matter(raw)
+        # replace for-post loop with actual post list
+        posts_html = ''.join(
+            f'<p><a href="{attr(pp["url"])}"><b>{esc(pp["fm"].get("title", pp["slug"]))}</b></a> '
+            f'<small>({esc(pp.get("date", ""))})</small><br><small>{esc(strip_tags(markdown_convert(parse_front_matter((source / pp["src"]).read_text(encoding="utf-8", errors="replace"))[1])[:400]))}</small></p>'
+            for pp in home_posts[:5]
+        )
+        body = re.sub(r'{%\s*for post in site\.posts.*?%}.*?{%\s*endfor\s*%}', posts_html, body, flags=re.S)
+        # remove feature_row includes / replace with actual feature card data
+        cards = fm2.get('feature_row', []) or []
+        card_html = ''
+        for c in cards:
+            if isinstance(c, dict):
+                title = str(c.get('title', ''))
+                excerpt = str(c.get('excerpt', ''))
+                # markdown in excerpt links
+                excerpt_html = markdown_convert(excerpt)
+                card_html += f'<div class="feature-card"><h3>{title}</h3>{excerpt_html}</div>'
+        body = re.sub(r'{%\s*include feature_row[^%]*%}', card_html, body)
+        body = render_liquid(body, p, ctx)
+        # strip remaining liquid loops from homepage
+        body = re.sub(r'{%[^%]*%}', '', body)
+        html_body = body
+        title = str(fm2.get('title', 'ROOT'))
+        desc = 'ROOT — Data Analysis Framework'
+    elif p['kind'] == 'blog-index':
+        posts = home_posts
+        cards = ''.join(
+            f'<article class="post-card"><h2><a href="{attr(pp["url"])}">{esc(pp["fm"].get("title", pp["slug"]))}</a></h2>'
+            f'<p class="meta">{esc(pp.get("date", ""))}'
+            + (f' · {esc(str(pp["fm"].get("author", "")))}' if pp['fm'].get('author') else '') + '</p>'
+            f'<p>{esc(strip_tags(markdown_convert(parse_front_matter((source / pp["src"]).read_text(encoding="utf-8", errors="replace"))[1])[:500]))}</p></article>'
+            for pp in posts
+        )
+        html_body = f'<h1>Blog Posts</h1>{cards}'
+        title = 'Blog Posts'; desc = 'ROOT blog posts'
+    else:
+        raw = (source / p['src']).read_text(encoding='utf-8', errors='replace')
+        fm, text = parse_front_matter(raw)
+        if p['kind'] == 'release' and not fm.get('title'):
+            fm['title'] = f'Release {fm.get("version", p["slug"])} - {fm.get("release_date", "")}'.strip()
+        p['fm'] = fm
+        if p['kind'] in ('post', 'publication'):
+            # publications layout default has no body normally; body minimal metadata display
+            if p['kind'] == 'publication':
+                a = fm.get('authors') or fm.get('author') or ''
+                rows = []
+                for k, label in [('title', 'Title'), ('authors', 'Authors'), ('journal', 'Journal'), ('publication', 'Publication'),
+                                 ('conference', 'Conference'), ('doi', 'DOI'), ('www', 'WWW'), ('note', 'Note')]:
+                    if fm.get(k):
+                        val = str(fm[k])
+                        if k == 'doi':
+                            val = f'<a href="https://doi.org/{attr(val)}" target="_blank">{esc(val)}</a>'
+                        elif k == 'www':
+                            val = f'<a href="{attr(val)}" target="_blank">{esc(val)}</a>'
+                        else:
+                            val = esc(val)
+                        rows.append(f'<dt>{label}</dt><dd>{val}</dd>' + (f'<dd>{esc(text.strip())}</dd>' if k == "title" and text.strip() else ''))
+                html_body = '<h1>' + esc(str(fm.get('title', p['slug']))) + '</h1><dl class="publication-meta">' + ''.join(rows) + '</dl>'
+            else:
+                converted = render_liquid(text, p, ctx)
+                html_body = markdown_convert(converted)
+        else:
+            converted = render_liquid(text, p, ctx)
+            html_body = markdown_convert(converted)
+        _parts = p['route'].split('/')
+        _fallback = _parts[-2] if len(_parts) > 1 else _parts[0]
+        title = str(fm.get('title') or p.get('slug') or _fallback.replace('_', ' ').title())
+        if p['kind'] == 'post':
+            title = str(fm.get('title', p['slug']))
+        if p['kind'] == 'release' and not fm.get('title'):
+            title = f'Release {fm.get("version", p["slug"])} - {fm.get("release_date", "")}'.strip()
+        desc = strip_tags(html_body)[:240]
+    if p['kind'] == 'post':
+        mh = re.search(r'<h1[^>]*>(.*?)</h1>', html_body, flags=re.S)
+        first_h = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', mh.group(1))).strip() if mh else ''
+        disp = re.sub(r'<[^>]+>', '', str(title)).strip()
+        if first_h != disp:
+            html_body = f'<h1>{esc(disp)}</h1>\n' + html_body
+    if p['kind'] == 'release' and '<h1' not in html_body:
+        rel_title = f'Release {p["fm"].get("version") or ""} - {p["fm"].get("release_date") or ""}'.strip()
+        html_body = f'<h1>{esc(rel_title)}</h1>\n' + html_body
+    # fix images/links
+    html_body = rewrite_html_links(html_body, p, all_routes)
+    # Apply Kramdown-compatible smart typography to authored Markdown content,
+    # before layout-added titles/H1s (which Jekyll leaves un-smartified).
+    html_body = smartify_html(html_body)
+    if p['src'] == 'getroot/build_from_source.md':
+        html_body = html_body.replace('<h2 id="root-and-python">', '<span id="root-python-and-pyroot"></span><h2 id="root-and-python">')
+        html_body = html_body.replace('<h2 id="caveats">', '<span id="setting-the-c-standard"></span><h2 id="caveats">')
+    # publication/release header suffix
+    route = p['route']
+    pmeta = dict(p)
+    if p['kind'] == 'release':
+        pmeta['release'] = {'version': str(p['fm'].get('version', '')), 'date': str(p['fm'].get('release_date', '')),
+                            'state': str(p['fm'].get('state', '') or ''), 'title': str(p['fm'].get('title', ''))}
+    # sidebar nav key
+    if p['kind'] == 'release':
+        nav_key = 'releases'
+    elif p['kind'] == 'post':
+        nav_key = 'blog'
+    else:
+        sidemeta = p['fm'].get('sidebar')
+        if isinstance(sidemeta, dict) and sidemeta.get('nav'):
+            nav_key = str(sidemeta['nav'])
+        else:
+            # infer from top path
+            first = p['src'].split('/')[0]
+            nav_key = {'about': 'about', 'manual': 'manual', 'cling': 'cling', 'for_developers': 'for_developers',
+                       'getroot': 'getroot', 'contribute': 'contribute', 'install': 'releases',
+                       'blog': 'blog'}.get(first, 'main')
+    sidebar_html = build_sidebar(ctx['nav'], nav_key, p['url'])
+    pager = ''
+    rec = {
+        'name': route, 'url': p['url'], 'title': title, 'kind': p['kind'],
+        'document_title': ('Release ' + smartify_text(re.sub(r'-rc(\d+)$', r' Rc\1', p.get('slug','').replace('release-',''))) + ' - ROOT' if p['kind'] == 'release' else smartify_text(re.sub(r'<[^>]+>', '', str(title))) + ' - ROOT'),
+        'description': desc, 'canonical': 'https://root.cern' + p['url'],
+        'body': html_body, 'fm': p['fm'], 'src_path': p['src'],
+        'sidebar_html': sidebar_html, 'nav_key': nav_key,
+        'breadcrumbs': ' / '.join([x for x in p['url'].strip('/').split('/') if x]).replace('-', ' '),
+        'has_math': ('arithmatex' in html_body or '\\(' in html_body or '\\[' in html_body),
+        'is_article': p['kind'] in ('post', 'publication'),
+        'release': pmeta.get('release'),
+        'post_date': p.get('date', p['fm'].get('date', '')),
+        'post_author': str(p['fm'].get('author', '') or ''),
+    }
+    if p['kind'] == 'post':
+        rec['post_meta'] = f'{(p.get("date") or "")}'
+    changed = write_json_if_changed(rpath, rec, compact=True)
+    return route, changed
+
 def prepare(source_dir: Path, stage='all', force=False):
     manifest = load_manifest(ROOT)
     if manifest.get('source_dir') != str(source_dir.resolve()):
         manifest = {'source_dir': str(source_dir.resolve())}
     source = source_dir.resolve()
     steps = ['pages', 'assets', 'search', 'track', 'extras'] if stage == 'all' else stage.split(',')
-    pages = discover_pages(source)
+    disc_cache = manifest.setdefault('discover_cache', {})
+    pages = discover_pages(source, disc_cache)
+    seen_disc = {p['src'] for p in pages}
+    for k in list(disc_cache):
+        if k not in seen_disc: disc_cache.pop(k, None)
     ctx = make_liquid_context(source, pages)
     ctx['root'] = source
     all_routes = {p['route'] for p in pages}
@@ -599,138 +818,25 @@ def prepare(source_dir: Path, stage='all', force=False):
         # generate missing categories indexes for blog/home etc.
         home_posts = [p for p in pages if p['kind'] == 'post']
         home_posts.sort(key=lambda p: (p.get('date', ''), p['slug']), reverse=True)
+        to_render = []
         for p in all_pages:
             route = p['route']
             rpath = GEN / 'routes' / (route + '.json')
             if p['src'] not in changed_srcs and rpath.exists() and not force:
                 continue
-            if p['kind'] == 'home':
-                # Build splash page preserving front matter content, nav and latest posts/releases.
-                fm, _ = parse_front_matter((source / 'index.html').read_text(encoding='utf-8'))
-                # Render source index.html with liquid loops simplified and markdown feature excerpts
-                raw = (source / 'index.html').read_text(encoding='utf-8')
-                fm2, body = parse_front_matter(raw)
-                # replace for-post loop with actual post list
-                posts_html = ''.join(
-                    f'<p><a href="{attr(pp["url"])}"><b>{esc(pp["fm"].get("title", pp["slug"]))}</b></a> '
-                    f'<small>({esc(pp.get("date", ""))})</small><br><small>{esc(strip_tags(markdown_convert(parse_front_matter((source / pp["src"]).read_text(encoding="utf-8", errors="replace"))[1])[:400]))}</small></p>'
-                    for pp in home_posts[:5]
-                )
-                body = re.sub(r'{%\s*for post in site\.posts.*?%}.*?{%\s*endfor\s*%}', posts_html, body, flags=re.S)
-                # remove feature_row includes / replace with actual feature card data
-                cards = fm2.get('feature_row', []) or []
-                card_html = ''
-                for c in cards:
-                    if isinstance(c, dict):
-                        title = str(c.get('title', ''))
-                        excerpt = str(c.get('excerpt', ''))
-                        # markdown in excerpt links
-                        excerpt_html = markdown_convert(excerpt)
-                        card_html += f'<div class="feature-card"><h3>{title}</h3>{excerpt_html}</div>'
-                body = re.sub(r'{%\s*include feature_row[^%]*%}', card_html, body)
-                body = render_liquid(body, p, ctx)
-                # strip remaining liquid loops from homepage
-                body = re.sub(r'{%[^%]*%}', '', body)
-                html_body = body
-                title = str(fm2.get('title', 'ROOT'))
-                desc = 'ROOT — Data Analysis Framework'
-            elif p['kind'] == 'blog-index':
-                posts = home_posts
-                cards = ''.join(
-                    f'<article class="post-card"><h2><a href="{attr(pp["url"])}">{esc(pp["fm"].get("title", pp["slug"]))}</a></h2>'
-                    f'<p class="meta">{esc(pp.get("date", ""))}'
-                    + (f' · {esc(str(pp["fm"].get("author", "")))}' if pp['fm'].get('author') else '') + '</p>'
-                    f'<p>{esc(strip_tags(markdown_convert(parse_front_matter((source / pp["src"]).read_text(encoding="utf-8", errors="replace"))[1])[:500]))}</p></article>'
-                    for pp in posts
-                )
-                html_body = f'<h1>Blog Posts</h1>{cards}'
-                title = 'Blog Posts'; desc = 'ROOT blog posts'
-            else:
-                raw = (source / p['src']).read_text(encoding='utf-8', errors='replace')
-                fm, text = parse_front_matter(raw)
-                if p['kind'] == 'release' and not fm.get('title'):
-                    fm['title'] = f'Release {fm.get("version", p["slug"])} - {fm.get("release_date", "")}'.strip()
-                p['fm'] = fm
-                if p['kind'] in ('post', 'publication'):
-                    # publications layout default has no body normally; body minimal metadata display
-                    if p['kind'] == 'publication':
-                        a = fm.get('authors') or fm.get('author') or ''
-                        rows = []
-                        for k, label in [('title', 'Title'), ('authors', 'Authors'), ('journal', 'Journal'), ('publication', 'Publication'),
-                                         ('conference', 'Conference'), ('doi', 'DOI'), ('www', 'WWW'), ('note', 'Note')]:
-                            if fm.get(k):
-                                val = str(fm[k])
-                                if k == 'doi':
-                                    val = f'<a href="https://doi.org/{attr(val)}" target="_blank">{esc(val)}</a>'
-                                elif k == 'www':
-                                    val = f'<a href="{attr(val)}" target="_blank">{esc(val)}</a>'
-                                else:
-                                    val = esc(val)
-                                rows.append(f'<dt>{label}</dt><dd>{val}</dd>' + (f'<dd>{esc(text.strip())}</dd>' if k == "title" and text.strip() else ''))
-                        html_body = '<h1>' + esc(str(fm.get('title', p['slug']))) + '</h1><dl class="publication-meta">' + ''.join(rows) + '</dl>'
-                    else:
-                        converted = render_liquid(text, p, ctx)
-                        html_body = markdown_convert(converted)
-                else:
-                    converted = render_liquid(text, p, ctx)
-                    html_body = markdown_convert(converted)
-                title = str(fm.get('title', p.get('slug', p['route'].split('/')[0])))
-                if p['kind'] == 'post':
-                    title = str(fm.get('title', p['slug']))
-                if p['kind'] == 'release' and not fm.get('title'):
-                    title = f'Release {fm.get("version", p["slug"])} - {fm.get("release_date", "")}'.strip()
-                desc = strip_tags(html_body)[:240]
-            if p['kind'] == 'post' and '<h1' not in html_body:
-                disp = re.sub(r'<[^>]+>', '', str(title))
-                html_body = f'<h1>{esc(disp)}</h1>\n' + html_body
-            if p['kind'] == 'release' and '<h1' not in html_body:
-                rel_title = f'Release {p["fm"].get("version") or ""} - {p["fm"].get("release_date") or ""}'.strip()
-                html_body = f'<h1>{esc(rel_title)}</h1>\n' + html_body
-            # fix images/links
-            html_body = rewrite_html_links(html_body, p, all_routes)
-            if p['src'] == 'getroot/build_from_source.md':
-                html_body = html_body.replace('<h2 id="root-and-python">', '<span id="root-python-and-pyroot"></span><h2 id="root-and-python">')
-                html_body = html_body.replace('<h2 id="caveats">', '<span id="setting-the-c-standard"></span><h2 id="caveats">')
-            # publication/release header suffix
-            route = p['route']
-            pmeta = dict(p)
-            if p['kind'] == 'release':
-                pmeta['release'] = {'version': str(p['fm'].get('version', '')), 'date': str(p['fm'].get('release_date', '')),
-                                    'state': str(p['fm'].get('state', '') or ''), 'title': str(p['fm'].get('title', ''))}
-            # sidebar nav key
-            if p['kind'] == 'release':
-                nav_key = 'releases'
-            elif p['kind'] == 'post':
-                nav_key = 'blog'
-            else:
-                sidemeta = p['fm'].get('sidebar')
-                if isinstance(sidemeta, dict) and sidemeta.get('nav'):
-                    nav_key = str(sidemeta['nav'])
-                else:
-                    # infer from top path
-                    first = p['src'].split('/')[0]
-                    nav_key = {'about': 'about', 'manual': 'manual', 'cling': 'cling', 'for_developers': 'for_developers',
-                               'getroot': 'getroot', 'contribute': 'contribute', 'install': 'releases',
-                               'blog': 'blog'}.get(first, 'main')
-            sidebar_html = build_sidebar(ctx['nav'], nav_key, p['url'])
-            pager = ''
-            rec = {
-                'name': route, 'url': p['url'], 'title': title, 'kind': p['kind'],
-                'document_title': (f"Release {p.get('slug','').replace('release-','')} - ROOT" if p['kind'] == 'release' else re.sub(r'<[^>]+>', '', str(title)) + ' - ROOT'),
-                'description': desc, 'canonical': 'https://root.cern' + p['url'],
-                'body': html_body, 'fm': p['fm'], 'src_path': p['src'],
-                'sidebar_html': sidebar_html, 'nav_key': nav_key,
-                'breadcrumbs': ' / '.join([x for x in p['url'].strip('/').split('/') if x]).replace('-', ' '),
-                'has_math': ('arithmatex' in html_body or '\\(' in html_body or '\\[' in html_body),
-                'is_article': p['kind'] in ('post', 'publication'),
-                'release': pmeta.get('release'),
-                'post_date': p.get('date', p['fm'].get('date', '')),
-                'post_author': str(p['fm'].get('author', '') or ''),
-            }
-            if p['kind'] == 'post':
-                rec['post_meta'] = f'{(p.get("date") or "")}'
-            if write_json_if_changed(rpath, rec, compact=True):
-                changed_routes.append(route)
+            to_render.append(p)
+        _RW_WORK.clear()
+        _RW_WORK.update({'source': source, 'ctx': ctx, 'all_routes': all_routes, 'home_posts': home_posts})
+        workers = int(os.environ.get('NIFT_CERN_WORKERS', str(min(4, os.cpu_count() or 1))))
+        if len(to_render) > 8 and workers > 1:
+            ctxmp = multiprocessing.get_context('fork')
+            with ProcessPoolExecutor(max_workers=workers, mp_context=ctxmp) as ex:
+                for route, changed in ex.map(_render_rootweb_page, to_render, chunksize=8):
+                    if changed: changed_routes.append(route)
+        else:
+            for p in to_render:
+                route, changed = _render_rootweb_page(p)
+                if changed: changed_routes.append(route)
         # homepage latest releases list html replaced by include? handle release listing inside home body: render_liquid already handled? body replaced loop; remaining include releases_list processed in render_liquid yes.
         result_pages = {'authored_pages': len(pages) + len(special), 'converted': len(changed_srcs),
                         'changed_routes': changed_routes, 'deleted_routes': deleted_routes,
@@ -754,12 +860,13 @@ def prepare(source_dir: Path, stage='all', force=False):
         t0 = time.perf_counter(); copied = 0
         asset_sig = manifest.setdefault('assets', {})
         # copy upstream assets/ and non-markdown content files
-        for p in sorted(source.rglob('*')):
-            if not p.is_file():
-                continue
+        walk_files = []
+        for root, dirs, files in os.walk(source):
+            dirs[:] = sorted(d for d in dirs if d not in ('.git', '.github', '_site', '.jekyll-cache'))
+            for fn in sorted(files):
+                walk_files.append(Path(root) / fn)
+        for p in walk_files:
             rel = p.relative_to(source).as_posix()
-            if rel.startswith(('.git/', '.github/')):
-                continue
             if rel.endswith(('.md', '.yml', '.yaml')) and not rel.startswith('assets/'):
                 continue
             # skip Ruby/CI/source-only files
