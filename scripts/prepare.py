@@ -561,9 +561,8 @@ def build_sidebar(nav: dict, nav_key: str, current_url: str):
                 href = href.rstrip('/') + '/'
             target = ' target="_blank" rel="noreferrer"' if it.get('target') == '_blank' or href.startswith('http') else ''
             cur = ' aria-current="page"' if href.rstrip('/') == current_url.rstrip('/') else ''
-            ul.append(f'<li><a href="{attr(href)}"{cur}{target}>{esc(title)}</a></li>')
-            if it.get('children'):
-                ul.append(rec(it['children'], depth + 1))
+            child_html = rec(it['children'], depth + 1) if it.get('children') else ''
+            ul.append(f'<li><a href="{attr(href)}"{cur}{target}>{esc(title)}</a>{child_html}</li>')
         ul.append('</ul>')
         return ''.join(ul)
     if not items:
