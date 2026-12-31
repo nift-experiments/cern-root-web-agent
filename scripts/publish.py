@@ -4,7 +4,8 @@ import argparse, json, re, subprocess, sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 ROOT = Path(__file__).resolve().parents[1]
-NIFT = Path('/home/nick/.local/bin/nift')
+import os as _os, shutil as _shutil
+NIFT = Path(_os.environ.get('NIFT_BIN') or _shutil.which('nift') or '/home/nick/.local/bin/nift')
 
 def main():
     ap = argparse.ArgumentParser()

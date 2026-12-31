@@ -7,8 +7,7 @@ Preserves routes, navigation, math/code, images, JSROOT figures, releases,
 publications, blog posts and authorship metadata.
 """
 from __future__ import annotations
-import argparse, base64, html as htmlmod, json, os, re, sys, time, multiprocessing
-from concurrent.futures import ProcessPoolExecutor
+import argparse, base64, html as htmlmod, json, os, re, sys, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -826,6 +825,8 @@ def prepare(source_dir: Path, stage='all', force=False):
         _RW_WORK.update({'source': source, 'ctx': ctx, 'all_routes': all_routes, 'home_posts': home_posts})
         workers = int(os.environ.get('NIFT_CERN_WORKERS', str(min(4, os.cpu_count() or 1))))
         if len(to_render) > 8 and workers > 1:
+            import multiprocessing
+            from concurrent.futures import ProcessPoolExecutor
             ctxmp = multiprocessing.get_context('fork')
             with ProcessPoolExecutor(max_workers=workers, mp_context=ctxmp) as ex:
                 for route, changed in ex.map(_render_rootweb_page, to_render, chunksize=8):

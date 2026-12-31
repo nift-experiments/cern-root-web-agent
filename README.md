@@ -1,6 +1,6 @@
 # ROOT main website — agent-optimised — Nift migration (agent)
 
-**Operation Hadron Banana · unofficial Nift Labs experiment · certified Nift v4.24.0**  
+**Operation Hadron Banana · unofficial Nift Labs experiment · primary Nift v4.25.0; v4.24.0 compatibility retained**  
 _Nift binary SHA-256 `43f8c7767b05923360f1ea9abf7c6754eb75179188ad608fa379af79aa637b92`; no Nift core changes._  
 Not affiliated with, authorised by, sponsored by or endorsed by CERN or the upstream project.
 
@@ -40,3 +40,8 @@ Experiment tooling/templates Apache-2.0. Upstream content and scientific data re
 
 ## Round 3
 See `ROUND3.md` and `verification/` for Round 3 exact-reconciliation, zero-defect verification and Linode raw-sample results. Live report: https://lab.nift.dev/sites/cern/.
+
+
+## Round 5
+
+See [ROUND5.md](ROUND5.md) for Round 5 performance, exact 1–25,000 operation certification, task runner and browser results.

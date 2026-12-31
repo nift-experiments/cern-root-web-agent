@@ -1,5 +1,5 @@
 #!/bin/sh
 set -eu
-DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-cp "$DIR/.nift/config.v425.json" "$DIR/.nift/config.json"
-echo "Enabled Nift v4.25 task configuration. Restore with .nift/config.v424.json if using v4.24."
+cd "$(dirname "$0")/.."
+cp .nift/config.v425.json .nift/config.json
+echo "Active config: Nift v4.25 primary with task graph"
