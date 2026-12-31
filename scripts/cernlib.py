@@ -20,7 +20,9 @@ def read_json(path, default=None):
 def write_text_if_changed(path, text):
     p = Path(path); p.parent.mkdir(parents=True, exist_ok=True)
     data = text.encode('utf-8')
-    if p.exists() and p.read_bytes() == data:
+    if not p.exists():
+        p.write_bytes(data); return True
+    if p.read_bytes() == data:
         return False
     tmp = p.with_name(p.name + f'.tmp.{os.getpid()}')
     tmp.write_bytes(data); os.replace(tmp, p)
@@ -41,7 +43,9 @@ def write_json_if_changed(path, obj, compact=False, indent=1):
 
 def write_bytes_if_changed(path, data):
     p = Path(path); p.parent.mkdir(parents=True, exist_ok=True)
-    if p.exists() and p.read_bytes() == data:
+    if not p.exists():
+        p.write_bytes(data); return True
+    if p.read_bytes() == data:
         return False
     tmp = p.with_name(p.name + f'.tmp.{os.getpid()}')
     tmp.write_bytes(data); os.replace(tmp, p)

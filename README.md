@@ -49,3 +49,7 @@ See [ROUND5.md](ROUND5.md) for Round 5 performance, exact 1–25,000 operation c
 ## Round 5.1
 
 See [ROUND5.1.md](ROUND5.1.md) for the Round 5.1 performance, task-graph and verification changes.
+
+## Round 6
+
+See [ROUND6.md](ROUND6.md) for the Round 6 optimisation, adaptive maintenance and certification work.

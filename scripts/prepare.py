@@ -68,20 +68,19 @@ def markdown_convert(text: str):
     return _MD_INSTANCE.convert(normalize_indented_fences(text))
 
 
+_SQ_OPEN = re.compile(r"(^|[\s(\[{])'")
+_DQ_OPEN = re.compile(r'(^|[\s(\[{])"')
+
+
 def smartify_text(s: str) -> str:
     s = str(s or '')
-    out = []
-    prev = ''
-    for ch in s:
-        if ch == "'":
-            if prev.isalnum(): out.append('\u2019')
-            else: out.append('\u2018' if (not prev or prev.isspace() or prev in '([{') else '\u2019')
-        elif ch == '"':
-            out.append('\u201c' if (not prev or prev.isspace() or prev in '([{') else '\u201d')
-        else:
-            out.append(ch)
-        prev = ch
-    return ''.join(out)
+    if "'" not in s and '"' not in s:
+        return s
+    s = _SQ_OPEN.sub(lambda m: m.group(1) + '\u2018', s)
+    s = _DQ_OPEN.sub(lambda m: m.group(1) + '\u201c', s)
+    if "'" in s or '"' in s:
+        s = s.replace("'", '\u2019').replace('"', '\u201d')
+    return s
 
 
 def smartify_html(html: str) -> str:
@@ -255,12 +254,27 @@ def include_params(raw: str):
     return params
 
 
-def make_liquid_context(source: Path, pages):
-    authors = load_authors(source)
+def yaml_signature(source: Path):
+    out = {}
+    for rel in ('_data/navigation.yml', '_data/authors.yml'):
+        p = source / rel
+        out[rel] = sha256_file(p) if p.exists() else None
+    return out
+
+
+def make_liquid_context(source: Path, pages, force=False):
+    sig = yaml_signature(source)
+    cache_path = GEN / 'yaml-context.json'
+    cache = read_json(cache_path, {}) or {}
+    if not force and cache.get('sig') == sig and 'authors' in cache and 'nav' in cache:
+        authors = cache['authors']; nav = cache['nav']
+    else:
+        authors = load_authors(source)
+        nav = load_navigation(source)
+        write_json_if_changed(cache_path, {'sig': sig, 'authors': authors, 'nav': nav}, compact=True)
     rels = release_meta(pages)
     pubs = pub_meta(pages)
     latest = latest_release(rels)
-    nav = load_navigation(source)
     includes = source / '_includes'
     return {'authors': authors, 'releases': rels, 'publications': pubs, 'latest': latest,
             'nav': nav, 'includes': includes}
@@ -617,6 +631,14 @@ def rewrite_html_links(body: str, page, all_routes: set):
 _RW_WORK = {}
 
 
+def make_search_entry(rec):
+    body = rec.get('body', '')
+    heads = [strip_tags(h) for h in re.findall(r'<h[1-3][^>]*>(.*?)</h[1-3]>', body, flags=re.S)]
+    return {'u': rec.get('url', route_url(rec.get('name', 'index'))), 'r': rec.get('name', 'index'),
+            't': rec.get('title', ''), 'h': heads[:50],
+            'x': (strip_tags(body) or rec.get('title', ''))[:12000]}
+
+
 def _render_rootweb_page(p):
     source = _RW_WORK['source']; ctx = _RW_WORK['ctx']
     all_routes = _RW_WORK['all_routes']; home_posts = _RW_WORK['home_posts']
@@ -756,7 +778,7 @@ def _render_rootweb_page(p):
     if p['kind'] == 'post':
         rec['post_meta'] = f'{(p.get("date") or "")}'
     changed = write_json_if_changed(rpath, rec, compact=True)
-    return route, changed
+    return route, changed, make_search_entry(rec)
 
 def prepare(source_dir: Path, stage='all', force=False):
     manifest = load_manifest(ROOT)
@@ -769,7 +791,9 @@ def prepare(source_dir: Path, stage='all', force=False):
     seen_disc = {p['src'] for p in pages}
     for k in list(disc_cache):
         if k not in seen_disc: disc_cache.pop(k, None)
-    ctx = make_liquid_context(source, pages)
+    yaml_sig = yaml_signature(source)
+    nav_changed = (manifest.get('yaml_sig') != yaml_sig)
+    ctx = make_liquid_context(source, pages, force=force or nav_changed)
     ctx['root'] = source
     all_routes = {p['route'] for p in pages}
     # add special routes
@@ -790,14 +814,15 @@ def prepare(source_dir: Path, stage='all', force=False):
             continue
         st = fp.stat(); sig = [st.st_size, st.st_mtime_ns]
         sigs[p['src']] = sig
-        if force or old_sig.get(p['src']) != sig or prev.get('hash', {}).get(p['src']) is None:
+        if force or nav_changed or old_sig.get(p['src']) != sig or prev.get('hash', {}).get(p['src']) is None:
             h = sha256_file(fp)
-            if force or hashes.get(p['src']) != h:
+            if force or nav_changed or hashes.get(p['src']) != h:
                 changed_srcs.add(p['src'])
             hashes[p['src']] = h
     hashes = {k: v for k, v in hashes.items() if k in sigs}
     deleted_srcs = sorted(set(prev.get('files', [])) - set(sigs))
     changed_routes = []; deleted_routes = []
+    rendered_entries = {}
     assets_changed = False
     if 'pages' in steps:
         t0 = time.perf_counter()
@@ -823,17 +848,20 @@ def prepare(source_dir: Path, stage='all', force=False):
         _RW_WORK.clear()
         _RW_WORK.update({'source': source, 'ctx': ctx, 'all_routes': all_routes, 'home_posts': home_posts})
         workers = int(os.environ.get('NIFT_CERN_WORKERS', str(min(4, os.cpu_count() or 1))))
+        rendered_entries = {}
         if len(to_render) > 8 and workers > 1:
             import multiprocessing
             from concurrent.futures import ProcessPoolExecutor
             ctxmp = multiprocessing.get_context('fork')
             with ProcessPoolExecutor(max_workers=workers, mp_context=ctxmp) as ex:
-                for route, changed in ex.map(_render_rootweb_page, to_render, chunksize=8):
+                for route, changed, entry in ex.map(_render_rootweb_page, to_render, chunksize=8):
                     if changed: changed_routes.append(route)
+                    if entry is not None: rendered_entries[route] = entry
         else:
             for p in to_render:
-                route, changed = _render_rootweb_page(p)
+                route, changed, entry = _render_rootweb_page(p)
                 if changed: changed_routes.append(route)
+                if entry is not None: rendered_entries[route] = entry
         # homepage latest releases list html replaced by include? handle release listing inside home body: render_liquid already handled? body replaced loop; remaining include releases_list processed in render_liquid yes.
         result_pages = {'authored_pages': len(pages) + len(special), 'converted': len(changed_srcs),
                         'changed_routes': changed_routes, 'deleted_routes': deleted_routes,
@@ -860,10 +888,11 @@ def prepare(source_dir: Path, stage='all', force=False):
         walk_files = []
         for root, dirs, files in os.walk(source):
             dirs[:] = sorted(d for d in dirs if d not in ('.git', '.github', '_site', '.jekyll-cache'))
+            relroot = os.path.relpath(root, source).replace(os.sep, '/')
             for fn in sorted(files):
-                walk_files.append(Path(root) / fn)
-        for p in walk_files:
-            rel = p.relative_to(source).as_posix()
+                rel = fn if relroot == '.' else relroot + '/' + fn
+                walk_files.append((Path(root) / fn, rel))
+        for p, rel in walk_files:
             if rel.endswith(('.md', '.yml', '.yaml')) and not rel.startswith('assets/'):
                 continue
             # skip Ruby/CI/source-only files
@@ -899,24 +928,22 @@ def prepare(source_dir: Path, stage='all', force=False):
             for route in deleted_routes:
                 entries.pop(route, None)
             for route in changed_routes:
+                if route in rendered_entries:
+                    entries[route] = rendered_entries[route]; continue
                 rf = GEN / 'routes' / (route + '.json')
                 if not rf.exists(): entries.pop(route, None); continue
-                rec = read_json(rf)
-                body = rec.get('body', '')
-                heads = [strip_tags(h) for h in re.findall(r'<h[1-3][^>]*>(.*?)</h[1-3]>', body, flags=re.S)]
-                entries[route] = {'u': rec.get('url', route_url(route)), 'r': route, 't': rec.get('title', route),
-                                  'h': heads[:50], 'x': (strip_tags(body) or rec.get('title', route))[:12000]}
+                entries[route] = make_search_entry(read_json(rf))
             parsed = len(changed_routes)
             docs = sorted(entries.values(), key=lambda e: e['u'])
         else:
-            entries = {}; parsed = 0
-            for rf in sorted((GEN / 'routes').rglob('*.json')):
-                route = rf.relative_to(GEN / 'routes').with_suffix('').as_posix()
-                rec = read_json(rf); body = rec.get('body', '')
-                heads = [strip_tags(h) for h in re.findall(r'<h[1-3][^>]*>(.*?)</h[1-3]>', body, flags=re.S)]
-                entries[route] = {'u': rec.get('url', route_url(route)), 'r': route, 't': rec.get('title', route),
-                                  'h': heads[:50], 'x': (strip_tags(body) or rec.get('title', route))[:12000]}
-                parsed += 1
+            if rendered_entries and len(rendered_entries) >= len(all_pages):
+                entries = dict(rendered_entries); parsed = len(entries)
+            else:
+                entries = {}; parsed = 0
+                for rf in sorted((GEN / 'routes').rglob('*.json')):
+                    route = rf.relative_to(GEN / 'routes').with_suffix('').as_posix()
+                    entries[route] = make_search_entry(read_json(rf))
+                    parsed += 1
             docs = sorted(entries.values(), key=lambda e: e['u'])
         if docs is not None:
             write_json_if_changed(cache_path, {'entries': entries}, compact=True)
@@ -955,6 +982,7 @@ def prepare(source_dir: Path, stage='all', force=False):
     prev['files'] = sorted(sigs.keys())
     prev['route_by_src'] = {p['src']: p['route'] for p in all_pages if (source / p['src']).exists()}
     manifest['pages'] = prev
+    manifest['yaml_sig'] = yaml_sig
     save_manifest(ROOT, manifest)
     res = {}
     if 'pages' in steps: res['pages'] = result_pages
@@ -972,3 +1000,5 @@ if __name__ == '__main__':
     ap.add_argument('--force', action='store_true')
     a = ap.parse_args()
     print(json.dumps(prepare(Path(a.source_dir), a.stage, a.force), indent=1))
+    sys.stdout.flush()
+    os._exit(0)
