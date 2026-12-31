@@ -1,0 +1,81 @@
+{
+  "config": {
+    "content-dir": "content/",
+    "content-ext": ".html",
+    "output-dir": "public/",
+    "output-ext": ".html",
+    "default-template": "templates/page.html",
+    "build-threads": 4,
+    "incremental-mode": "hybrid",
+    "minify-exts": [],
+    "optional-content": true
+  },
+  "tasks": {
+    "validate-sources": {
+      "command": "test -d work/source",
+      "inputs": [],
+      "outputs": [],
+      "cache": false
+    },
+    "prepare": {
+      "command": "python3 scripts/prepare.py --source-dir work/source --force",
+      "dependsOn": [
+        "validate-sources"
+      ],
+      "inputs": [
+        "scripts/**",
+        "templates/**",
+        "assets/**",
+        "source/**",
+        "mode.json",
+        "work/source/**"
+      ],
+      "outputs": [
+        "generated/**",
+        "public/**"
+      ],
+      "cache": true
+    },
+    "publish": {
+      "command": "nift build --all",
+      "dependsOn": [
+        "prepare"
+      ],
+      "inputs": [
+        "generated/**",
+        "templates/**",
+        "assets/**"
+      ],
+      "outputs": [],
+      "cache": false
+    },
+    "verify": {
+      "command": "python3 scripts/verify.py --site public --source-dir work/source --sitemap-snapshot verification/upstream-sitemap-2026-12-30.xml --out verification/task-verify.json",
+      "dependsOn": [
+        "publish"
+      ],
+      "inputs": [
+        "scripts/**",
+        "templates/**",
+        "assets/**",
+        "source/**",
+        "mode.json",
+        "work/source/**",
+        "public/**",
+        "generated/**",
+        "scripts/**"
+      ],
+      "outputs": [
+        "verification/task-verify.json"
+      ],
+      "cache": true
+    },
+    "all": {
+      "command": "echo pipeline-complete",
+      "dependsOn": [
+        "verify"
+      ],
+      "cache": false
+    }
+  }
+}

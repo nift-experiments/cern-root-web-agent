@@ -16,10 +16,6 @@ from cernlib import (read_json, write_json_if_changed, write_text_if_changed,
                      write_bytes_if_changed, sha256_file, load_manifest,
                      save_manifest, esc, attr, strip_tags)
 import yaml
-try:
-    import markdown
-except Exception as exc:  # pragma: no cover
-    raise SystemExit('Python-Markdown is required: pip install -r requirements.txt') from exc
 
 ROOT = Path(__file__).resolve().parents[1]
 MODE = (read_json(ROOT / 'mode.json', {}) or {}).get('mode', 'faithful')
@@ -64,6 +60,7 @@ _MD_INSTANCE = None
 
 
 def markdown_convert(text: str):
+    import markdown
     global _MD_INSTANCE
     if _MD_INSTANCE is None:
         _MD_INSTANCE = markdown.Markdown(extensions=MD_EXTENSIONS, extension_configs=MD_CONFIG)
