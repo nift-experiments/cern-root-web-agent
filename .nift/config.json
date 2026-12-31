@@ -18,7 +18,7 @@
       "cache": false
     },
     "prepare-clean": {
-      "command": "python3 scripts/prepare.py --source-dir work/source --force",
+      "command": "python3 -B scripts/prepare.py --source-dir work/source --force",
       "dependsOn": [
         "validate-sources"
       ],
@@ -36,7 +36,7 @@
       "cache": false
     },
     "digest-clean": {
-      "command": "mkdir -p verification && python3 scripts/public_digest.py generated public work/source verification/upstream-sitemap-2026-12-30.xml > verification/publication-digest-clean.txt",
+      "command": "mkdir -p verification && python3 -B scripts/public_digest.py generated public work/source verification/upstream-sitemap-2026-12-30.xml > verification/publication-digest-clean.txt",
       "dependsOn": [
         "publish-clean"
       ],
@@ -47,7 +47,7 @@
       "cache": false
     },
     "verify-clean": {
-      "command": "python3 scripts/verify.py --site public --source-dir work/source --sitemap-snapshot verification/upstream-sitemap-2026-12-30.xml --out verification/task-verify-clean.json",
+      "command": "python3 -B scripts/verify.py --site public --source-dir work/source --sitemap-snapshot verification/upstream-sitemap-2026-12-30.xml --out verification/task-verify-clean.json",
       "dependsOn": [
         "digest-clean"
       ],
@@ -65,7 +65,7 @@
       "cache": true
     },
     "prepare": {
-      "command": "python3 scripts/prepare.py --source-dir work/source",
+      "command": "python3 -B scripts/prepare.py --source-dir work/source",
       "dependsOn": [
         "validate-sources"
       ],
@@ -83,7 +83,7 @@
       "cache": false
     },
     "digest": {
-      "command": "mkdir -p verification && python3 scripts/public_digest.py generated public work/source verification/upstream-sitemap-2026-12-30.xml > verification/publication-digest.txt",
+      "command": "mkdir -p verification && python3 -B scripts/public_digest.py generated public work/source verification/upstream-sitemap-2026-12-30.xml > verification/publication-digest.txt",
       "dependsOn": [
         "publish"
       ],
@@ -94,7 +94,7 @@
       "cache": false
     },
     "verify": {
-      "command": "python3 scripts/verify.py --site public --source-dir work/source --sitemap-snapshot verification/upstream-sitemap-2026-12-30.xml --out verification/task-verify.json",
+      "command": "python3 -B scripts/verify.py --site public --source-dir work/source --sitemap-snapshot verification/upstream-sitemap-2026-12-30.xml --out verification/task-verify.json",
       "dependsOn": [
         "digest"
       ],
