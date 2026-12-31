@@ -22,44 +22,34 @@
       "dependsOn": [
         "validate-sources"
       ],
-      "inputs": [
-        "scripts/**",
-        "templates/**",
-        "assets/**",
-        "source/**",
-        "mode.json",
-        "work/source/**"
-      ],
-      "outputs": [
-        "generated/**",
-        "public/search-index.json",
-        "public/sitemap.xml",
-        "public/data/**",
-        "public/assets/**",
-        "public/llms.txt"
-      ],
-      "cache": true
+      "inputs": [],
+      "outputs": [],
+      "cache": false
     },
     "publish-clean": {
       "command": "nift build --all",
       "dependsOn": [
         "prepare-clean"
       ],
-      "inputs": [
-        "generated/**",
-        "templates/**",
-        "assets/**",
-        ".nift/tracked.json"
+      "inputs": [],
+      "outputs": [],
+      "cache": false
+    },
+    "digest-clean": {
+      "command": "mkdir -p verification && python3 scripts/public_digest.py generated public work/source verification/upstream-sitemap-2026-12-30.xml > verification/publication-digest-clean.txt",
+      "dependsOn": [
+        "publish-clean"
       ],
+      "inputs": [],
       "outputs": [
-        "public/**/*.html"
+        "verification/publication-digest-clean.txt"
       ],
       "cache": false
     },
     "verify-clean": {
       "command": "python3 scripts/verify.py --site public --source-dir work/source --sitemap-snapshot verification/upstream-sitemap-2026-12-30.xml --out verification/task-verify-clean.json",
       "dependsOn": [
-        "publish-clean"
+        "digest-clean"
       ],
       "inputs": [
         "scripts/**",
@@ -67,11 +57,7 @@
         "assets/**",
         "source/**",
         "mode.json",
-        "work/source/**",
-        "generated/**",
-        "public/**",
-        "scripts/**",
-        "verification/upstream-sitemap-2026-12-30.xml"
+        "verification/publication-digest-clean.txt"
       ],
       "outputs": [
         "verification/task-verify-clean.json"
@@ -83,44 +69,34 @@
       "dependsOn": [
         "validate-sources"
       ],
-      "inputs": [
-        "scripts/**",
-        "templates/**",
-        "assets/**",
-        "source/**",
-        "mode.json",
-        "work/source/**"
-      ],
-      "outputs": [
-        "generated/**",
-        "public/search-index.json",
-        "public/sitemap.xml",
-        "public/data/**",
-        "public/assets/**",
-        "public/llms.txt"
-      ],
-      "cache": true
+      "inputs": [],
+      "outputs": [],
+      "cache": false
     },
     "publish": {
       "command": "nift build",
       "dependsOn": [
         "prepare"
       ],
-      "inputs": [
-        "generated/**",
-        "templates/**",
-        "assets/**",
-        ".nift/tracked.json"
+      "inputs": [],
+      "outputs": [],
+      "cache": false
+    },
+    "digest": {
+      "command": "mkdir -p verification && python3 scripts/public_digest.py generated public work/source verification/upstream-sitemap-2026-12-30.xml > verification/publication-digest.txt",
+      "dependsOn": [
+        "publish"
       ],
+      "inputs": [],
       "outputs": [
-        "public/**/*.html"
+        "verification/publication-digest.txt"
       ],
       "cache": false
     },
     "verify": {
       "command": "python3 scripts/verify.py --site public --source-dir work/source --sitemap-snapshot verification/upstream-sitemap-2026-12-30.xml --out verification/task-verify.json",
       "dependsOn": [
-        "publish"
+        "digest"
       ],
       "inputs": [
         "scripts/**",
@@ -128,16 +104,47 @@
         "assets/**",
         "source/**",
         "mode.json",
-        "work/source/**",
-        "generated/**",
-        "public/**",
-        "scripts/**",
-        "verification/upstream-sitemap-2026-12-30.xml"
+        "verification/publication-digest.txt"
       ],
       "outputs": [
         "verification/task-verify.json"
       ],
       "cache": true
+    },
+    "incremental": {
+      "command": "echo incremental-publication-complete",
+      "dependsOn": [
+        "publish"
+      ],
+      "cache": false
+    },
+    "incremental-verified": {
+      "command": "echo incremental-verified-complete",
+      "dependsOn": [
+        "verify"
+      ],
+      "cache": false
+    },
+    "clean": {
+      "command": "echo clean-certified-pipeline-complete",
+      "dependsOn": [
+        "verify-clean"
+      ],
+      "cache": false
+    },
+    "certify": {
+      "command": "echo clean-certified-pipeline-complete",
+      "dependsOn": [
+        "verify-clean"
+      ],
+      "cache": false
+    },
+    "all": {
+      "command": "echo clean-certified-pipeline-complete",
+      "dependsOn": [
+        "verify-clean"
+      ],
+      "cache": false
     },
     "recover": {
       "command": "nift build --repair",
@@ -150,27 +157,6 @@
         "assets/**"
       ],
       "outputs": [],
-      "cache": false
-    },
-    "clean": {
-      "command": "echo clean-pipeline-complete",
-      "dependsOn": [
-        "verify-clean"
-      ],
-      "cache": false
-    },
-    "incremental": {
-      "command": "echo incremental-pipeline-complete",
-      "dependsOn": [
-        "verify"
-      ],
-      "cache": false
-    },
-    "all": {
-      "command": "echo clean-pipeline-complete",
-      "dependsOn": [
-        "verify-clean"
-      ],
       "cache": false
     }
   }

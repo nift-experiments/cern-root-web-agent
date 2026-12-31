@@ -45,3 +45,7 @@ See `ROUND3.md` and `verification/` for Round 3 exact-reconciliation, zero-defec
 ## Round 5
 
 See [ROUND5.md](ROUND5.md) for Round 5 performance, exact 1–25,000 operation certification, task runner and browser results.
+
+## Round 5.1
+
+See [ROUND5.1.md](ROUND5.1.md) for the Round 5.1 performance, task-graph and verification changes.
